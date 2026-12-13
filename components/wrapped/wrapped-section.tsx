@@ -172,7 +172,7 @@ function MinimalBackground() {
   )
 }
 
-const backgrounds: Record<BackgroundVariant, () => JSX.Element> = {
+const backgrounds: Record<BackgroundVariant, () => React.JSX.Element> = {
   orbs: OrbsBackground,
   "gradient-mesh": GradientMeshBackground,
   particles: ParticlesBackground,

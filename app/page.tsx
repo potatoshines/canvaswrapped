@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Navbar } from "@/components/navbar"
 import { SectionTokenInput } from "@/components/wrapped/section-token-input"
 import { LoadingScreen } from "@/components/wrapped/loading-screen"
@@ -14,52 +14,8 @@ import { SlideClutchMoments } from "@/components/wrapped/slides/slide-clutch-mom
 import { SlideVibeCheck } from "@/components/wrapped/slides/slide-vibe-check"
 import { SlideArchetype } from "@/components/wrapped/slides/slide-archetype"
 import { SlideShare } from "@/components/wrapped/slides/slide-share"
-
-// ── Shape of the final object returned by /api/analytics ─────────────────────
-type AnalyticsData = {
-  student_name: string | null
-  semester_name: string | null
-  analytics: {
-    crossCourse: {
-      bestClass: string | null
-      worstClass: string | null
-      overallAvgScore: number | null
-      totalClutch: number
-      totalLate: number
-    }
-    courses: Array<{
-      courseName: string
-      overallAvgScore: number | null
-      lateRate: number
-      latestLateMinutes: number | null
-      averageLateMinutes: number | null
-      lateSubmissionCount: number
-      earliestSubmissionMinutes: number | null
-      closestToDeadlineMinutes: number | null
-      clutchSubmissionCount: number
-      trend: number | null
-      aboveClassCount: number
-      belowClassCount: number
-      avgVsClassDelta: number | null
-      percentileVsClass: number | null
-    }>
-  }
-  persona: {
-    archetype: string
-    stats: {
-      clutch: number
-      highScorer: number
-      speedster: number
-      consistency: number
-      risk: number
-    }
-    summary: string
-    vibeCheck: string
-    recommendations: string[]
-    caption: string
-    roast: string
-  }
-}
+import type { AnalyticsData } from "@/lib/types"
+import { DEMO_DATA } from "@/lib/demo-data"
 
 // ── Map raw API data → slide props ────────────────────────────────────────────
 function buildSlideProps(data: AnalyticsData) {
@@ -206,8 +162,26 @@ export default function Home() {
   const [appState, setAppState] = useState<AppState>("input")
   const [slideProps, setSlideProps] = useState<ReturnType<typeof buildSlideProps> | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [isDemo, setIsDemo] = useState(false)
+
+  // Demo mode: show sample data without calling Canvas or the LLM.
+  const handleDemo = () => {
+    setIsDemo(true)
+    setErrorMsg(null)
+    setAppState("loading")
+    setTimeout(() => {
+      setSlideProps(buildSlideProps(DEMO_DATA))
+      setAppState("wrapped")
+    }, 2500)
+  }
+
+  // Shareable demo link: /?demo
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("demo")) handleDemo()
+  }, [])
 
   const handleTokenSubmit = async (token: string, canvasUrl: string) => {
+    setIsDemo(false)
     setAppState("loading")
     setErrorMsg(null)
 
@@ -244,12 +218,20 @@ export default function Home() {
           <div className="max-w-md text-center">
             <p className="mb-4 text-lg text-muted-foreground">Something went wrong</p>
             <p className="mb-8 font-mono text-sm text-destructive">{errorMsg}</p>
-            <button
-              onClick={() => setAppState("input")}
-              className="rounded-lg border border-border px-6 py-3 text-sm hover:bg-muted"
-            >
-              Try again
-            </button>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                onClick={() => setAppState("input")}
+                className="rounded-lg border border-border px-6 py-3 text-sm hover:bg-muted"
+              >
+                Try again
+              </button>
+              <button
+                onClick={handleDemo}
+                className="rounded-lg bg-primary px-6 py-3 text-sm text-primary-foreground hover:bg-primary/90"
+              >
+                View demo instead
+              </button>
+            </div>
           </div>
         </div>
       </main>
@@ -260,7 +242,7 @@ export default function Home() {
     return (
       <main className="relative min-h-screen overflow-x-hidden">
         <Navbar />
-        <SectionTokenInput onSubmit={handleTokenSubmit} />
+        <SectionTokenInput onSubmit={handleTokenSubmit} onDemo={handleDemo} />
       </main>
     )
   }
@@ -270,6 +252,18 @@ export default function Home() {
   return (
     <main className="relative h-screen overflow-x-hidden overflow-y-auto snap-y snap-mandatory scroll-smooth">
       <Navbar />
+
+      {isDemo && (
+        <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-primary/30 bg-background/80 px-4 py-2 text-xs text-muted-foreground backdrop-blur">
+          <span><span className="font-semibold text-primary">Demo mode</span> · sample data</span>
+          <button
+            onClick={() => { setIsDemo(false); setAppState("input") }}
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Use my Canvas
+          </button>
+        </div>
+      )}
 
       <SlideOpening
         grade={p.grade}

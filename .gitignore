@@ -34,3 +34,6 @@ pnpm-debug.log*
 
 # Misc
 *.pem
+
+# TypeScript build cache
+*.tsbuildinfo

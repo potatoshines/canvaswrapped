@@ -1,5 +1,5 @@
 // app/api/analytics/route.ts
-// Single endpoint called by page.tsx (and testanalytics.ts via HTTP).
+// Single endpoint called by page.tsx.
 // Runs the full pipeline: Canvas fetch → analytics → LLM → final object.
 
 import { NextResponse } from "next/server"
@@ -25,13 +25,13 @@ async function fetchAllPages(url: string, headers: Record<string, string>): Prom
   const results: any[] = []
   let nextUrl: string | null = url
   while (nextUrl) {
-    const res = await fetch(nextUrl, { headers })
+    const res: Response = await fetch(nextUrl, { headers })
     if (!res.ok) break
     const data = await res.json()
     if (!Array.isArray(data)) break
     results.push(...data)
-    const link = res.headers.get("Link") ?? ""
-    const next = link.match(/<([^>]+)>;\s*rel="next"/)
+    const link: string = res.headers.get("Link") ?? ""
+    const next: RegExpMatchArray | null = link.match(/<([^>]+)>;\s*rel="next"/)
     nextUrl = next ? next[1] : null
   }
   return results

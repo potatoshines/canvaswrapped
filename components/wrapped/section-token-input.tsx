@@ -9,10 +9,11 @@ import { WrappedSection } from "./wrapped-section"
 
 interface SectionTokenInputProps {
   onSubmit: (token: string, canvasUrl: string) => void
+  onDemo?: () => void
   isLoading?: boolean
 }
 
-export function SectionTokenInput({ onSubmit, isLoading }: SectionTokenInputProps) {
+export function SectionTokenInput({ onSubmit, onDemo, isLoading }: SectionTokenInputProps) {
   const [token, setToken] = useState("")
   const [canvasUrl, setCanvasUrl] = useState("")
 
@@ -104,6 +105,26 @@ export function SectionTokenInput({ onSubmit, isLoading }: SectionTokenInputProp
               "Generate My Canvas Wrapped"
             )}
           </Button>
+
+          {onDemo && (
+            <>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />
+                no Canvas account?
+                <div className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onDemo}
+                disabled={isLoading}
+                className="h-14 rounded-full"
+              >
+                Try the demo with sample data
+              </Button>
+            </>
+          )}
         </motion.form>
 
         <motion.div
